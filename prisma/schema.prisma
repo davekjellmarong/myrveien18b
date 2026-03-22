@@ -1,0 +1,73 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Room {
+  id          Int      @id @default(autoincrement())
+  name        String
+  floor       Int
+  description String?
+  tasks       Task[]
+  photos      Photo[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Task {
+  id             Int            @id @default(autoincrement())
+  title          String
+  description    String?
+  roomId         Int?
+  room           Room?          @relation(fields: [roomId], references: [id])
+  category       String
+  priority       String
+  status         String         @default("ikke_startet")
+  notes          String?
+  imageUrls      String         @default("[]")
+  estimatedHours Float?
+  actualHours    Float?
+  completedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  photos         Photo[]
+  shoppingItems  ShoppingItem[]
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  taskId    Int?
+  task      Task?    @relation(fields: [taskId], references: [id])
+  roomId    Int?
+  room      Room?    @relation(fields: [roomId], references: [id])
+  url       String
+  caption   String?
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  slug  String @unique
+  label String
+  color String @default("gray")
+}
+
+model ShoppingItem {
+  id             Int      @id @default(autoincrement())
+  name           String
+  quantity       Float?
+  unit           String?
+  estimatedPrice Float?
+  bought         Boolean  @default(false)
+  store          String?
+  taskId         Int?
+  task           Task?    @relation(fields: [taskId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
